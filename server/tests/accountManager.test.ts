@@ -1,0 +1,186 @@
+import { AccountManager } from "../src/services/AccountManager.js";
+
+describe("Account Manager", () => {
+  let accountManager: AccountManager;
+  beforeEach(() => {
+    accountManager = new AccountManager();
+  });
+  describe("set/get Accounts", () => {
+    it("Successfully set accounts", async () => {
+      accountManager.setAccounts([
+        { accountNumber: "1111234522226789", amount: "5000.00" },
+      ]);
+
+      const accounts = accountManager.getAccounts();
+      expect(accounts).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 5000.0 },
+      ]);
+    });
+
+    it("Dont save invalid account Number", async () => {
+      accountManager.setAccounts([
+        { accountNumber: "111123452222678", amount: "5000.00" },
+      ]);
+
+      const accounts = accountManager.getAccounts();
+      expect(accounts).toStrictEqual([]);
+    });
+
+    it("Dont save invalid account amount", async () => {
+      accountManager.setAccounts([
+        { accountNumber: "1111234522226789", amount: "test" },
+      ]);
+
+      const accounts = accountManager.getAccounts();
+      expect(accounts).toStrictEqual([]);
+    });
+  });
+
+  describe("processTransactions", () => {
+    beforeEach(() => {
+      accountManager.setAccounts([
+        { accountNumber: "1111234522226789", amount: "5000.00" },
+        { accountNumber: "1111234522221234", amount: "10000.00" },
+        { accountNumber: "2222123433331212", amount: "550.00" },
+        { accountNumber: "1212343433335665", amount: "1200.00" },
+        { accountNumber: "3212343433335755", amount: "50000.00" },
+      ]);
+    });
+
+    it("Updates account values", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433335665",
+          amount: "500.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "2222123433331212",
+          amount: "1000.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "1111234522226789",
+          amount: "320.50",
+        },
+        {
+          fromAccount: "1111234522221234",
+          toAccount: "1212343433335665",
+          amount: "25.60",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 4820.5 },
+        { accountNumber: "1111234522221234", amount: 9974.4 },
+        { accountNumber: "2222123433331212", amount: 1550 },
+        { accountNumber: "1212343433335665", amount: 1725.6 },
+        { accountNumber: "3212343433335755", amount: 48679.5 },
+      ]);
+    });
+
+    it("Updates account values, excluding negative values", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433335665",
+          amount: "500.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "2222123433331212",
+          amount: "-1000.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "1111234522226789",
+          amount: "320.50",
+        },
+        {
+          fromAccount: "1111234522221234",
+          toAccount: "1212343433335665",
+          amount: "25.60",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 4820.5 },
+        { accountNumber: "1111234522221234", amount: 9974.4 },
+        { accountNumber: "2222123433331212", amount: 550 },
+        { accountNumber: "1212343433335665", amount: 1725.6 },
+        { accountNumber: "3212343433335755", amount: 49679.5 },
+      ]);
+    });
+
+    it("Updates account values, excluding values greater than whats available", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433335665",
+          amount: "500.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "2222123433331212",
+          amount: "1000.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "1111234522226789",
+          amount: "320000.50",
+        },
+        {
+          fromAccount: "1111234522221234",
+          toAccount: "1212343433335665",
+          amount: "25.60",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 4500 },
+        { accountNumber: "1111234522221234", amount: 9974.4 },
+        { accountNumber: "2222123433331212", amount: 1550 },
+        { accountNumber: "1212343433335665", amount: 1725.6 },
+        { accountNumber: "3212343433335755", amount: 49000 },
+      ]);
+    });
+
+    it("Giving all account money away", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433335665",
+          amount: "5000.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "2222123433331212",
+          amount: "1000.00",
+        },
+        {
+          fromAccount: "3212343433335755",
+          toAccount: "1111234522226789",
+          amount: "320.50",
+        },
+        {
+          fromAccount: "1111234522221234",
+          toAccount: "1212343433335665",
+          amount: "25.60",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 320.5 },
+        { accountNumber: "1111234522221234", amount: 9974.4 },
+        { accountNumber: "2222123433331212", amount: 1550 },
+        { accountNumber: "1212343433335665", amount: 6225.6 },
+        { accountNumber: "3212343433335755", amount: 48679.5 },
+      ]);
+    });
+  });
+});

@@ -182,5 +182,67 @@ describe("Account Manager", () => {
         { accountNumber: "3212343433335755", amount: 48679.5 },
       ]);
     });
+
+    it("sending money to non-existent account", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433111111",
+          amount: "5000.00",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 5000 },
+        { accountNumber: "1111234522221234", amount: 10000 },
+        { accountNumber: "2222123433331212", amount: 550 },
+        { accountNumber: "1212343433335665", amount: 1200 },
+        { accountNumber: "3212343433335755", amount: 50000 },
+      ]);
+    });
+
+    it("sending money from non-existent account", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226111",
+          toAccount: "1111234522221234",
+          amount: "5000.00",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 5000 },
+        { accountNumber: "1111234522221234", amount: 10000 },
+        { accountNumber: "2222123433331212", amount: 550 },
+        { accountNumber: "1212343433335665", amount: 1200 },
+        { accountNumber: "3212343433335755", amount: 50000 },
+      ]);
+    });
+
+    it("sending invalid transaction value", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226111",
+          toAccount: "1111234522221234",
+          amount: "hello",
+        },
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1111234522221234",
+          amount: "100",
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 4900 },
+        { accountNumber: "1111234522221234", amount: 10100 },
+        { accountNumber: "2222123433331212", amount: 550 },
+        { accountNumber: "1212343433335665", amount: 1200 },
+        { accountNumber: "3212343433335755", amount: 50000 },
+      ]);
+    });
   });
 });

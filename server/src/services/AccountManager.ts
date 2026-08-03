@@ -9,6 +9,11 @@ export type Account = {
   amount: number;
 };
 
+export type AccountInput = {
+  accountNumber: string;
+  amount: number | string;
+};
+
 export class AccountManager {
   private _accounts: Map<Account["accountNumber"], Account>;
 
@@ -16,7 +21,7 @@ export class AccountManager {
     this._accounts = new Map();
   }
 
-  setAccounts(initialAccounts: Account[]) {
+  setAccounts(initialAccounts: AccountInput[]) {
     initialAccounts.forEach((account) => {
       if (this._isValidAccount(account)) {
         this._accounts.set(account.accountNumber, {
@@ -28,12 +33,19 @@ export class AccountManager {
     });
   }
 
-  private _isValidAccount(account: Account) {
+  private _isValidAccount(account: AccountInput) {
     const isValidAccountNumber = account.accountNumber.length === 16;
-    const isValidAccountValue =
-      typeof Number(account.amount) === "number" &&
-      !isNaN(Number(account.amount));
+    const isValidAccountValue = this._isValidNumber(account.amount);
+
     return isValidAccountNumber && isValidAccountValue;
+  }
+
+  private _isValidNumber(amount: any) {
+    return (
+      typeof Number(amount) === "number" &&
+      !isNaN(Number(amount)) &&
+      isFinite(Number(amount))
+    );
   }
 
   getAccounts() {
@@ -72,6 +84,9 @@ export class AccountManager {
   ) {
     if (!fromAccount) throw new Error("From account doesn't exist");
     if (!toAccount) throw new Error("Destination account doesn't exist");
+
+    if (!this._isValidNumber(transaction.amount))
+      throw new Error("Not a valid transaction amount");
 
     const transactionAmount = transaction.amount * 100;
     const fromAccountAmount = fromAccount.amount;

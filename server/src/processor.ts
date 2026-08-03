@@ -20,7 +20,7 @@ async function run(initialStatePath: string, transactionsPath: string) {
     const accountManager = new AccountManager();
     accountManager.setAccounts(initialAccountData);
     accountManager.processTransactions(transactionsData);
-    return accountManager.getAccounts(); //write to output
+    return accountManager.getAccounts();
   } catch (err) {
     console.error(err);
   }

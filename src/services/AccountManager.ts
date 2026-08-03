@@ -79,6 +79,7 @@ export class AccountManager {
     } catch (err) {
       fromAccount.setAmount(fromAccountTempValue);
       toAccount.setAmount(toAccountTempValue);
+      throw err;
     }
   }
 }

@@ -48,7 +48,7 @@ describe("Account Manager", () => {
     });
 
     it("Updates account values", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
@@ -79,10 +79,12 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1725.6 },
         { accountNumber: "3212343433335755", amount: 48679.5 },
       ]);
+
+      expect(errorLog).toStrictEqual([]);
     });
 
     it("Updates account values, excluding negative values", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
@@ -113,10 +115,17 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1725.6 },
         { accountNumber: "3212343433335755", amount: 49679.5 },
       ]);
+      expect(errorLog).toStrictEqual([
+        {
+          amount: -1000,
+          fromAccount: "3212343433335755",
+          toAccount: "2222123433331212",
+        },
+      ]);
     });
 
     it("Updates account values, excluding values greater than whats available", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
@@ -147,10 +156,18 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1725.6 },
         { accountNumber: "3212343433335755", amount: 49000 },
       ]);
+
+      expect(errorLog).toStrictEqual([
+        {
+          amount: 320000.5,
+          fromAccount: "3212343433335755",
+          toAccount: "1111234522226789",
+        },
+      ]);
     });
 
     it("Giving all account money away", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
@@ -181,10 +198,11 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 6225.6 },
         { accountNumber: "3212343433335755", amount: 48679.5 },
       ]);
+      expect(errorLog).toStrictEqual([]);
     });
 
     it("sending money to non-existent account", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433111111",
@@ -200,10 +218,18 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1200 },
         { accountNumber: "3212343433335755", amount: 50000 },
       ]);
+
+      expect(errorLog).toStrictEqual([
+        {
+          amount: 5000,
+          fromAccount: "1111234522226789",
+          toAccount: "1212343433111111",
+        },
+      ]);
     });
 
     it("sending money from non-existent account", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226111",
           toAccount: "1111234522221234",
@@ -219,10 +245,17 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1200 },
         { accountNumber: "3212343433335755", amount: 50000 },
       ]);
+      expect(errorLog).toStrictEqual([
+        {
+          amount: 5000,
+          fromAccount: "1111234522226111",
+          toAccount: "1111234522221234",
+        },
+      ]);
     });
 
     it("sending invalid transaction value", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226111",
           toAccount: "1111234522221234",
@@ -243,10 +276,17 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1200 },
         { accountNumber: "3212343433335755", amount: 50000 },
       ]);
+      expect(errorLog).toStrictEqual([
+        {
+          amount: "hello",
+          fromAccount: "1111234522226111",
+          toAccount: "1111234522221234",
+        },
+      ]);
     });
 
     it("Floating point arithmetic", () => {
-      accountManager.processTransactions([
+      const errorLog = accountManager.processTransactions([
         {
           fromAccount: "1111234522226789",
           toAccount: "1111234522221234",
@@ -267,6 +307,7 @@ describe("Account Manager", () => {
         { accountNumber: "1212343433335665", amount: 1200 },
         { accountNumber: "3212343433335755", amount: 50000 },
       ]);
+      expect(errorLog).toStrictEqual([]);
     });
   });
 });

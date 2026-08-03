@@ -7,7 +7,6 @@ export function readCsv(
 ): Promise<any[]> {
   let results: any = [];
   return new Promise((resolve, reject) => {
-    //TODO add error handling for path, check for file existance, empty paths etc
     fs.createReadStream(filePath)
       .pipe(csv({ headers: headers || false }))
       .on("data", (data) => {

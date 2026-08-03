@@ -4,18 +4,15 @@ export type Transaction = {
   amount: number;
 };
 
-export type Account = {
+export type AccountInput = {
   accountNumber: string;
   amount: number;
 };
 
-export type AccountInput = {
-  accountNumber: string;
-  amount: number | string;
-};
+import { Account } from "./Account.js";
 
 export class AccountManager {
-  private _accounts: Map<Account["accountNumber"], Account>;
+  private _accounts: Map<string, Account>;
 
   constructor() {
     this._accounts = new Map();
@@ -23,35 +20,17 @@ export class AccountManager {
 
   setAccounts(initialAccounts: AccountInput[]) {
     initialAccounts.forEach((account) => {
-      if (this._isValidAccount(account)) {
-        this._accounts.set(account.accountNumber, {
-          accountNumber: account.accountNumber,
-          //Store numbers in cents to help avoid floating point arithmetic issues
-          amount: Math.round(Number(account.amount) * 100),
-        });
-      }
+      try {
+        let newAcc = new Account(account.accountNumber, Number(account.amount));
+        this._accounts.set(account.accountNumber, newAcc);
+      } catch (err) {}
     });
-  }
-
-  private _isValidAccount(account: AccountInput) {
-    const isValidAccountNumber = account.accountNumber.length === 16;
-    const isValidAccountValue = this._isValidNumber(account.amount);
-
-    return isValidAccountNumber && isValidAccountValue;
-  }
-
-  private _isValidNumber(amount: any) {
-    return (
-      typeof Number(amount) === "number" &&
-      !isNaN(Number(amount)) &&
-      isFinite(Number(amount))
-    );
   }
 
   getAccounts() {
     return Array.from(this._accounts, ([accountNumber, account]) => ({
-      accountNumber: accountNumber,
-      amount: account.amount / 100,
+      accountNumber: account.getAccountNumber(),
+      amount: account.getAmount(),
     }));
   }
 
@@ -85,16 +64,8 @@ export class AccountManager {
     if (!fromAccount) throw new Error("From account doesn't exist");
     if (!toAccount) throw new Error("Destination account doesn't exist");
 
-    if (!this._isValidNumber(transaction.amount))
-      throw new Error("Not a valid transaction amount");
-
-    const transactionAmount = transaction.amount * 100;
-    const fromAccountAmount = fromAccount.amount;
-
-    if (transactionAmount <= 0)
+    if (transaction?.amount <= 0)
       throw new Error("Negative transactions not supported");
-    if (transactionAmount > fromAccountAmount)
-      throw new Error("Insufficient funds");
   }
 
   private _updateAccount(
@@ -102,12 +73,17 @@ export class AccountManager {
     fromAccount: Account,
     toAccount: Account,
   ) {
-    //Round numbers to integers to avoid floating point arithmetic issues
-    const transactionAmount: number = Math.round(
-      Number(transaction?.amount) * 100,
-    );
-
-    fromAccount.amount = fromAccount.amount - transactionAmount;
-    toAccount!.amount = toAccount?.amount + transactionAmount;
+    let fromAccountTempValue = fromAccount.getAmount();
+    let toAccountTempValue = toAccount.getAmount();
+    try {
+      if (transaction.amount < 100) {
+        console.log("transactionadd", transaction.amount);
+      }
+      fromAccount.withdraw(transaction.amount);
+      toAccount.addAmount(transaction.amount);
+    } catch (err) {
+      fromAccount.setAmount(fromAccountTempValue);
+      toAccount.setAmount(toAccountTempValue);
+    }
   }
 }

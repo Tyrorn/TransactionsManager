@@ -8,7 +8,7 @@ describe("Account Manager", () => {
   describe("set/get Accounts", () => {
     it("Successfully set accounts", async () => {
       accountManager.setAccounts([
-        { accountNumber: "1111234522226789", amount: "5000.00" },
+        { accountNumber: "1111234522226789", amount: 5000.0 },
       ]);
 
       const accounts = accountManager.getAccounts();
@@ -19,7 +19,7 @@ describe("Account Manager", () => {
 
     it("Dont save invalid account Number", async () => {
       accountManager.setAccounts([
-        { accountNumber: "111123452222678", amount: "5000.00" },
+        { accountNumber: "111123452222678", amount: 5000.0 },
       ]);
 
       const accounts = accountManager.getAccounts();
@@ -39,11 +39,11 @@ describe("Account Manager", () => {
   describe("processTransactions", () => {
     beforeEach(() => {
       accountManager.setAccounts([
-        { accountNumber: "1111234522226789", amount: "5000.00" },
-        { accountNumber: "1111234522221234", amount: "10000.00" },
-        { accountNumber: "2222123433331212", amount: "550.00" },
-        { accountNumber: "1212343433335665", amount: "1200.00" },
-        { accountNumber: "3212343433335755", amount: "50000.00" },
+        { accountNumber: "1111234522226789", amount: 5000.0 },
+        { accountNumber: "1111234522221234", amount: 10000.0 },
+        { accountNumber: "2222123433331212", amount: 550.0 },
+        { accountNumber: "1212343433335665", amount: 1200.0 },
+        { accountNumber: "3212343433335755", amount: 50000.0 },
       ]);
     });
 
@@ -52,22 +52,22 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
-          amount: "500.00",
+          amount: 500.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "2222123433331212",
-          amount: "1000.00",
+          amount: 1000.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "1111234522226789",
-          amount: "320.50",
+          amount: 320.5,
         },
         {
           fromAccount: "1111234522221234",
           toAccount: "1212343433335665",
-          amount: "25.60",
+          amount: 25.6,
         },
       ]);
 
@@ -86,22 +86,22 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
-          amount: "500.00",
+          amount: 500.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "2222123433331212",
-          amount: "-1000.00",
+          amount: -1000.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "1111234522226789",
-          amount: "320.50",
+          amount: 320.5,
         },
         {
           fromAccount: "1111234522221234",
           toAccount: "1212343433335665",
-          amount: "25.60",
+          amount: 25.6,
         },
       ]);
 
@@ -120,22 +120,22 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
-          amount: "500.00",
+          amount: 500.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "2222123433331212",
-          amount: "1000.00",
+          amount: 1000.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "1111234522226789",
-          amount: "320000.50",
+          amount: 320000.5,
         },
         {
           fromAccount: "1111234522221234",
           toAccount: "1212343433335665",
-          amount: "25.60",
+          amount: 25.6,
         },
       ]);
 
@@ -154,22 +154,22 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433335665",
-          amount: "5000.00",
+          amount: 5000.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "2222123433331212",
-          amount: "1000.00",
+          amount: 1000.0,
         },
         {
           fromAccount: "3212343433335755",
           toAccount: "1111234522226789",
-          amount: "320.50",
+          amount: 320.5,
         },
         {
           fromAccount: "1111234522221234",
           toAccount: "1212343433335665",
-          amount: "25.60",
+          amount: 25.6,
         },
       ]);
 
@@ -188,7 +188,7 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1212343433111111",
-          amount: "5000.00",
+          amount: 5000.0,
         },
       ]);
 
@@ -207,7 +207,7 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226111",
           toAccount: "1111234522221234",
-          amount: "5000.00",
+          amount: 5000.0,
         },
       ]);
 
@@ -231,7 +231,7 @@ describe("Account Manager", () => {
         {
           fromAccount: "1111234522226789",
           toAccount: "1111234522221234",
-          amount: "100",
+          amount: 100,
         },
       ]);
 
@@ -239,6 +239,30 @@ describe("Account Manager", () => {
       expect(results).toStrictEqual([
         { accountNumber: "1111234522226789", amount: 4900 },
         { accountNumber: "1111234522221234", amount: 10100 },
+        { accountNumber: "2222123433331212", amount: 550 },
+        { accountNumber: "1212343433335665", amount: 1200 },
+        { accountNumber: "3212343433335755", amount: 50000 },
+      ]);
+    });
+
+    it("Floating point arithmetic", () => {
+      accountManager.processTransactions([
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1111234522221234",
+          amount: 0.2,
+        },
+        {
+          fromAccount: "1111234522226789",
+          toAccount: "1111234522221234",
+          amount: 0.1,
+        },
+      ]);
+
+      const results = accountManager.getAccounts();
+      expect(results).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: 4999.7 },
+        { accountNumber: "1111234522221234", amount: 10000.3 },
         { accountNumber: "2222123433331212", amount: 550 },
         { accountNumber: "1212343433335665", amount: 1200 },
         { accountNumber: "3212343433335755", amount: 50000 },

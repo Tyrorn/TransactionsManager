@@ -1,29 +1,52 @@
 import {
-  Account,
+  AccountInput,
   AccountManager,
   Transaction,
 } from "./services/AccountManager.js";
-import { readCsv } from "./services/csvParser.js";
+import { readCsv } from "./services/CsvParser.js";
 
 async function run(initialStatePath: string, transactionsPath: string) {
   try {
-    const initialAccountData: Account[] = await readCsv(initialStatePath, [
-      "accountNumber",
-      "amount",
-    ]);
-    const transactionsData: Transaction[] = (await readCsv(transactionsPath, [
-      "fromAccount",
-      "toAccount",
-      "amount",
-    ])) as [];
+    const initialAccountData =
+      await getAndTransformAccountData(initialStatePath);
+    const transactionsData =
+      await getAndTransformTransactionsData(transactionsPath);
 
     const accountManager = new AccountManager();
     accountManager.setAccounts(initialAccountData);
     accountManager.processTransactions(transactionsData);
+
     return accountManager.getAccounts();
   } catch (err) {
     console.error(err);
   }
+}
+
+async function getAndTransformAccountData(initialStatePath: string) {
+  const initialAccountData: AccountInput[] = await readCsv(initialStatePath, [
+    "accountNumber",
+    "amount",
+  ]);
+
+  initialAccountData.forEach(
+    (account) => (account.amount = Number(account.amount)),
+  );
+
+  return initialAccountData;
+}
+
+async function getAndTransformTransactionsData(transactionsPath: string) {
+  const transactionsData: Transaction[] = await readCsv(transactionsPath, [
+    "fromAccount",
+    "toAccount",
+    "amount",
+  ]);
+
+  transactionsData.forEach(
+    (account) => (account.amount = Number(account.amount)),
+  );
+
+  return transactionsData;
 }
 
 const args = process.argv.slice(2);

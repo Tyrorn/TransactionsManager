@@ -18,6 +18,9 @@ export class Account {
   }
 
   setAmount(amount: number) {
+    let parsedAmount = Math.round(Number(amount) * 100);
+    if (!this._isValidAmount(parsedAmount))
+      throw new Error("Not a valid amount");
     this._amount = Math.round(Number(amount) * 100);
   }
 

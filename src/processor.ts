@@ -2,28 +2,30 @@ import {
   AccountInput,
   AccountManager,
   Transaction,
-} from "./services/AccountManager.js";
-import { readCsv } from "./services/CsvParser.js";
+} from "./services/AccountManager.ts";
+import { readCsv } from "./services/csvParser.ts";
 
-async function run(initialStatePath: string, transactionsPath: string) {
-  try {
-    const initialAccountData =
-      await getAndTransformAccountData(initialStatePath);
-    const transactionsData =
-      await getAndTransformTransactionsData(transactionsPath);
+export async function run(initialStatePath: string, transactionsPath: string) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const initialAccountData =
+        await getAndTransformAccountData(initialStatePath);
+      const transactionsData =
+        await getAndTransformTransactionsData(transactionsPath);
 
-    const accountManager = new AccountManager();
-    accountManager.setAccounts(initialAccountData);
-    const errorLog = accountManager.processTransactions(transactionsData);
+      const accountManager = new AccountManager();
+      const accountErrorLog = accountManager.setAccounts(initialAccountData);
+      const errorLog = accountManager.processTransactions(transactionsData);
 
-    return {
-      successLog: accountManager.getAccounts(),
-      errorLog,
-    };
-  } catch (err) {
-    console.error(err);
-    return { successLog: [], errorLog: [] };
-  }
+      resolve({
+        successLog: accountManager.getAccounts(),
+        errorLog,
+        accountErrorLog,
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
 }
 
 async function getAndTransformAccountData(initialStatePath: string) {
@@ -61,6 +63,7 @@ if (initialStateFile && transactionsFile) {
     .then((result) => {
       console.log("Account update completed:", result.successLog);
       console.log("Transactions failed:", result.errorLog);
+      console.log("Account errors:", result.accountErrorLog);
       process.exit(0);
     })
     .catch((err) => {

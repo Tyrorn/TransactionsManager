@@ -9,7 +9,7 @@ export type AccountInput = {
   amount: number;
 };
 
-import { Account } from "./Account.js";
+import { Account } from "./Account.ts";
 
 export class AccountManager {
   private _accounts: Map<string, Account>;
@@ -19,12 +19,16 @@ export class AccountManager {
   }
 
   setAccounts(initialAccounts: AccountInput[]) {
+    let errorLog: AccountInput[] = [];
     initialAccounts.forEach((account) => {
       try {
         let newAcc = new Account(account.accountNumber, Number(account.amount));
         this._accounts.set(account.accountNumber, newAcc);
-      } catch (err) {}
+      } catch (err) {
+        errorLog.push(account);
+      }
     });
+    return errorLog;
   }
 
   getAccounts() {
@@ -61,9 +65,6 @@ export class AccountManager {
   ) {
     if (!fromAccount) throw new Error("From account doesn't exist");
     if (!toAccount) throw new Error("Destination account doesn't exist");
-
-    if (transaction?.amount <= 0)
-      throw new Error("Negative transactions not supported");
   }
 
   private _updateAccount(

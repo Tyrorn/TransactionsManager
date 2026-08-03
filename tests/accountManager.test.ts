@@ -7,7 +7,7 @@ describe("Account Manager", () => {
   });
   describe("set/get Accounts", () => {
     it("Successfully set accounts", async () => {
-      accountManager.setAccounts([
+      const accountErrorLog = accountManager.setAccounts([
         { accountNumber: "1111234522226789", amount: 5000.0 },
       ]);
 
@@ -15,24 +15,32 @@ describe("Account Manager", () => {
       expect(accounts).toStrictEqual([
         { accountNumber: "1111234522226789", amount: 5000.0 },
       ]);
+
+      expect(accountErrorLog).toStrictEqual([]);
     });
 
     it("Dont save invalid account Number", async () => {
-      accountManager.setAccounts([
+      const accountErrorLog = accountManager.setAccounts([
         { accountNumber: "111123452222678", amount: 5000.0 },
       ]);
 
       const accounts = accountManager.getAccounts();
       expect(accounts).toStrictEqual([]);
+      expect(accountErrorLog).toStrictEqual([
+        { accountNumber: "111123452222678", amount: 5000.0 },
+      ]);
     });
 
     it("Dont save invalid account amount", async () => {
-      accountManager.setAccounts([
+      const accountErrorLog = accountManager.setAccounts([
         { accountNumber: "1111234522226789", amount: "test" },
       ]);
 
       const accounts = accountManager.getAccounts();
       expect(accounts).toStrictEqual([]);
+      expect(accountErrorLog).toStrictEqual([
+        { accountNumber: "1111234522226789", amount: "test" },
+      ]);
     });
   });
 

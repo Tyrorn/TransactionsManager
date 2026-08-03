@@ -14,11 +14,15 @@ async function run(initialStatePath: string, transactionsPath: string) {
 
     const accountManager = new AccountManager();
     accountManager.setAccounts(initialAccountData);
-    accountManager.processTransactions(transactionsData);
+    const errorLog = accountManager.processTransactions(transactionsData);
 
-    return accountManager.getAccounts();
+    return {
+      successLog: accountManager.getAccounts(),
+      errorLog,
+    };
   } catch (err) {
     console.error(err);
+    return { successLog: [], errorLog: [] };
   }
 }
 
@@ -55,7 +59,8 @@ const transactionsFile = args[1];
 if (initialStateFile && transactionsFile) {
   run(initialStateFile, transactionsFile)
     .then((result) => {
-      console.log("Account update completed:", result);
+      console.log("Account update completed:", result.successLog);
+      console.log("Transactions failed:", result.errorLog);
       process.exit(0);
     })
     .catch((err) => {

@@ -33,7 +33,8 @@ export class Account {
   addAmount(amount: number) {
     let parsedAmount = Math.round(Number(amount) * 100);
 
-    if (!this._isValidAmount(parsedAmount)) throw new Error();
+    if (!this._isValidAmount(parsedAmount))
+      throw new Error("Invalid amount to add");
     this._amount += parsedAmount;
   }
 
@@ -45,7 +46,7 @@ export class Account {
   }
 
   private _isValidAmount(amount: any) {
-    let regex = /^(?!0+(\.0+)?$)\d+(\.\d+)?$/;
+    let regex = /^\d+(\.\d+)?$/;
     return regex.test(amount);
   }
 }

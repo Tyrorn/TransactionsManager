@@ -42,7 +42,8 @@ export class Account {
   }
 
   private _isValidAccount(accountNumber: string, amount: number) {
-    const isValidAccountNumber = accountNumber.length === 16;
+    //Ensure accountNumber is a 16 digits number
+    const isValidAccountNumber = /^\d{16}$/.test(accountNumber);
     const isValidAccountValue = this._isValidAmount(amount);
 
     return isValidAccountNumber && isValidAccountValue;

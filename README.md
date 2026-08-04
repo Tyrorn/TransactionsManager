@@ -38,3 +38,23 @@ A TypeScript application that reads initial account balances and transaction dat
     └── AccountManager.test.ts  # Test suite for transaction logic
     |── Account.test.ts         # Test suite for Account logic ( add,withdraw )
 ```
+
+## Setup
+
+npm install
+
+## Run against the example data from the brief
+
+npm run demo
+
+## Run against your own files
+
+npm start -- <path-to-balances.csv> <path-to-transactions.csv>
+
+## Run tests
+
+npm test
+
+# or, in watch mode:
+
+npm run test:watch

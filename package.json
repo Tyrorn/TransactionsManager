@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "updateAccounts": "tsx src/processor.ts tests/testData/mable_account_balances.csv tests/testData/mable_transactions.csv",
+    "start": "tsx src/processor.ts",
+    "demo": "npm run start -- tests/testData/mable_account_balances.csv tests/testData/mable_transactions.csv",
     "test": "vitest run",
     "test:watch": "vitest"
   },
